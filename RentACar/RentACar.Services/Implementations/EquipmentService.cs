@@ -53,7 +53,24 @@ public class EquipmentService
 
     protected override Task BeforeInsertAsync(EquipmentInsertRequest request, Equipment entity) => EnsureNameIsUniqueAsync(entity);
 
-    protected override Task BeforeUpdateAsync(EquipmentUpdateRequest request, Equipment entity) => EnsureNameIsUniqueAsync(entity);
+    public override async Task<EquipmentResponse> UpdateAsync(int id, EquipmentUpdateRequest request)
+    {
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync();
+
+        await _dbContext.Database.ExecuteSqlAsync($"SELECT Id FROM Equipment WITH (UPDLOCK, ROWLOCK) WHERE Id = {id}");
+
+        var response = await base.UpdateAsync(id, request);
+
+        await transaction.CommitAsync();
+
+        return response;
+    }
+
+    protected override async Task BeforeUpdateAsync(EquipmentUpdateRequest request, Equipment entity)
+    {
+        await EnsureNameIsUniqueAsync(entity);
+        await EnsureQuantityCoversBookingsAsync(entity);
+    }
 
     protected override async Task BeforeDeleteAsync(Equipment entity)
     {
@@ -70,6 +87,27 @@ public class EquipmentService
         if (await _dbContext.Equipment.AnyAsync(x => x.Name == entity.Name && x.Id != entity.Id))
         {
             throw new ClientException("Oprema s ovim nazivom već postoji.");
+        }
+    }
+
+    private async Task EnsureQuantityCoversBookingsAsync(Equipment entity)
+    {
+        if (entity.Quantity >= _dbContext.Entry(entity).Property(x => x.Quantity).OriginalValue)
+        {
+            return;
+        }
+
+        var bookings = await _dbContext.ReservationEquipment
+            .AsNoTracking()
+            .Where(x => x.EquipmentId == entity.Id && ReservationStatuses.Active.Contains(x.Reservation.Status))
+            .Select(x => new EquipmentBooking(x.EquipmentId, x.Quantity, x.Reservation.PickupAt, x.Reservation.ReturnAt))
+            .ToListAsync();
+
+        var booked = EquipmentAvailability.GetPeakBookedQuantity(bookings);
+
+        if (entity.Quantity < booked)
+        {
+            throw new ClientException($"Količina ne može biti manja od {booked}, jer je toliko komada već rezervisano u istom periodu.");
         }
     }
 }

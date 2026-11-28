@@ -141,7 +141,7 @@ public class ReservationCalculator
             var piece = equipment.FirstOrDefault(x => x.Id == item.EquipmentId)
                 ?? throw new ClientException("Odabrana dodatna oprema nije dostupna.");
 
-            var available = piece.Quantity - GetPeakBookedQuantity(bookings.Where(x => x.EquipmentId == piece.Id).ToList(), pickupAt, returnAt);
+            var available = piece.Quantity - EquipmentAvailability.GetPeakBookedQuantity(bookings.Where(x => x.EquipmentId == piece.Id).ToList(), pickupAt, returnAt);
 
             if (item.Quantity > available)
             {
@@ -162,15 +162,4 @@ public class ReservationCalculator
 
         return result.OrderBy(x => x.EquipmentName).ToList();
     }
-
-    private static int GetPeakBookedQuantity(List<EquipmentBooking> bookings, DateTime from, DateTime to)
-    {
-        return bookings
-            .Select(x => x.PickupAt)
-            .Where(x => x > from && x < to)
-            .Append(from)
-            .Max(moment => bookings.Where(x => x.PickupAt <= moment && moment < x.ReturnAt).Sum(x => x.Quantity));
-    }
-
-    private record EquipmentBooking(int EquipmentId, int Quantity, DateTime PickupAt, DateTime ReturnAt);
 }
