@@ -92,40 +92,33 @@ public class ReservationJobService : IReservationJobService
             })
             .ToListAsync(cancellationToken);
 
-        var sent = 0;
-
-        foreach (var item in reservations)
+        if (reservations.Count == 0)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-
-            try
-            {
-                await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
-
-                var updated = await _dbContext.Reservations
-                    .Where(x => x.Id == item.Reservation.Id && x.Status == ReservationStatus.Confirmed && x.ReminderSentAt == null)
-                    .ExecuteUpdateAsync(s => s.SetProperty(x => x.ReminderSentAt, DateTime.UtcNow), cancellationToken);
-
-                if (updated == 1)
-                {
-                    _dbContext.Notifications.Add(ReservationNotifications.PickupReminder(item.Reservation, item.VehicleName));
-                    await _dbContext.SaveChangesAsync(cancellationToken);
-                    sent++;
-                }
-
-                await transaction.CommitAsync(cancellationToken);
-            }
-            catch (Exception ex) when (ex is not OperationCanceledException)
-            {
-                _logger.LogError(ex, "Failed to send pickup reminder for reservation {ReservationId}.", item.Reservation.Id);
-            }
-            finally
-            {
-                _dbContext.ChangeTracker.Clear();
-            }
+            return 0;
         }
 
-        return sent;
+        var ids = reservations.Select(x => x.Reservation.Id).ToList();
+        var sentAt = DateTime.UtcNow;
+
+        await using var transaction = await _dbContext.Database.BeginTransactionAsync(cancellationToken);
+
+        await _dbContext.Reservations
+            .Where(x => ids.Contains(x.Id) && x.Status == ReservationStatus.Confirmed && x.ReminderSentAt == null)
+            .ExecuteUpdateAsync(s => s.SetProperty(x => x.ReminderSentAt, sentAt), cancellationToken);
+
+        var sentIds = await _dbContext.Reservations
+            .Where(x => ids.Contains(x.Id) && x.ReminderSentAt == sentAt)
+            .Select(x => x.Id)
+            .ToListAsync(cancellationToken);
+
+        _dbContext.Notifications.AddRange(reservations
+            .Where(x => sentIds.Contains(x.Reservation.Id))
+            .Select(x => ReservationNotifications.PickupReminder(x.Reservation, x.VehicleName)));
+
+        await _dbContext.SaveChangesAsync(cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+
+        return sentIds.Count;
     }
 
     private async Task<bool> ExpireAsync(int id)

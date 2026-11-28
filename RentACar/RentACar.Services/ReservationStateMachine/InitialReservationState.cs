@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using RentACar.Model.Enums;
 using RentACar.Model.Requests;
@@ -72,9 +73,14 @@ public class InitialReservationState : BaseReservationState
         await DbContext.Database.ExecuteSqlAsync($"SELECT Id FROM Users WITH (UPDLOCK, ROWLOCK) WHERE Id = {userId}");
         await DbContext.Database.ExecuteSqlAsync($"SELECT Id FROM Vehicles WITH (UPDLOCK, ROWLOCK) WHERE Id = {request.VehicleId}");
 
-        foreach (var equipmentId in (request.Equipment ?? []).Select(x => x.EquipmentId).Distinct().Order())
+        var equipmentIds = (request.Equipment ?? []).Select(x => x.EquipmentId).Distinct().Order().ToList();
+
+        if (equipmentIds.Count > 0)
         {
-            await DbContext.Database.ExecuteSqlAsync($"SELECT Id FROM Equipment WITH (UPDLOCK, ROWLOCK) WHERE Id = {equipmentId}");
+            var equipmentIdsJson = JsonSerializer.Serialize(equipmentIds);
+
+            await DbContext.Database.ExecuteSqlAsync(
+                $"SELECT Id FROM Equipment WITH (UPDLOCK, ROWLOCK, FORCESEEK) WHERE Id IN (SELECT CAST([value] AS int) FROM OPENJSON({equipmentIdsJson}))");
         }
     }
 }
