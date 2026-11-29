@@ -15,6 +15,7 @@ import '../utils/formatters.dart';
 import '../utils/utils_widgets.dart';
 import '../widgets/notice_box.dart';
 import '../widgets/recommendation_card.dart';
+import '../widgets/vehicle_widgets.dart';
 import 'notification_list_screen.dart';
 import 'recommendation_list_screen.dart';
 import 'reservation_details_screen.dart';
@@ -163,6 +164,17 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          SizedBox(
+            height: 64,
+            width: double.infinity,
+            child: VehicleImage.byId(
+              vehicleId: reservation.vehicleId,
+              hasImage: reservation.vehicleHasImage,
+              height: 64,
+              iconSize: 28,
+            ),
+          ),
+          const SizedBox(height: 10),
           Text(
             reservation.vehicleName,
             style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.textDark),

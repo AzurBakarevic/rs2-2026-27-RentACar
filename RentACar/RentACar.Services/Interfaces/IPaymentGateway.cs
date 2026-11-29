@@ -4,6 +4,8 @@ public interface IPaymentGateway
 {
     string PublishableKey { get; }
 
+    string Currency { get; }
+
     Task<GatewayPaymentIntent> CreatePaymentIntentAsync(long amount, string currency, string description,
         IDictionary<string, string> metadata);
 

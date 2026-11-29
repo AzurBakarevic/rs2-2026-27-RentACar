@@ -8,6 +8,7 @@ public class RabbitMqSettings
     public int Port { get; set; }
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
+    public int ConnectionTimeoutSeconds { get; set; }
 
     public void Validate()
     {
@@ -19,6 +20,11 @@ public class RabbitMqSettings
         if (string.IsNullOrWhiteSpace(Username) || string.IsNullOrWhiteSpace(Password))
         {
             throw new InvalidOperationException("RabbitMQ credentials are missing. Set RabbitMQ__Username and RabbitMQ__Password in the .env file.");
+        }
+
+        if (ConnectionTimeoutSeconds <= 0)
+        {
+            throw new InvalidOperationException("RabbitMQ connection timeout is missing. Set RabbitMQ__ConnectionTimeoutSeconds in the .env file.");
         }
     }
 }

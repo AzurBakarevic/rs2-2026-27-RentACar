@@ -6,8 +6,7 @@ namespace RentACar.WebAPI.Extensions;
 
 public static class StripeExtensions
 {
-    private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(20);
-    private const int MaxNetworkRetries = 2;
+    private const string HttpClientName = "Stripe";
 
     public static IServiceCollection AddRentACarStripe(this IServiceCollection services, IConfiguration configuration)
     {
@@ -17,10 +16,14 @@ public static class StripeExtensions
 
         services.Configure<StripeSettings>(section);
 
-        services.AddSingleton(new StripeClient(new StripeClientOptions
+        services.AddHttpClient(HttpClientName, client => client.Timeout = TimeSpan.FromSeconds(settings.RequestTimeoutSeconds));
+
+        services.AddScoped(serviceProvider => new StripeClient(new StripeClientOptions
         {
             ApiKey = settings.SecretKey,
-            HttpClient = new SystemNetHttpClient(new HttpClient { Timeout = RequestTimeout }, MaxNetworkRetries)
+            HttpClient = new SystemNetHttpClient(
+                serviceProvider.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName),
+                settings.MaxNetworkRetries!.Value)
         }));
 
         services.AddScoped<IPaymentGateway, StripePaymentGateway>();
@@ -38,6 +41,21 @@ public static class StripeExtensions
         if (!settings.PublishableKey.StartsWith("pk_", StringComparison.Ordinal))
         {
             throw new InvalidOperationException("Stripe publishable key is missing or invalid. Set Stripe__PublishableKey (pk_...) in the .env file.");
+        }
+
+        if (settings.Currency.Length != 3 || !settings.Currency.All(char.IsAsciiLetterLower))
+        {
+            throw new InvalidOperationException("Stripe currency is missing or invalid. Set Stripe__Currency (lowercase ISO code, e.g. bam) in the .env file.");
+        }
+
+        if (settings.RequestTimeoutSeconds <= 0)
+        {
+            throw new InvalidOperationException("Stripe request timeout is missing or invalid. Set Stripe__RequestTimeoutSeconds in the .env file.");
+        }
+
+        if (settings.MaxNetworkRetries is null or < 0)
+        {
+            throw new InvalidOperationException("Stripe network retries are missing or invalid. Set Stripe__MaxNetworkRetries in the .env file.");
         }
     }
 }

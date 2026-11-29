@@ -67,7 +67,9 @@ public class PaymentService : IPaymentService
                 ReservationId = x.ReservationId,
                 PickupAt = x.Reservation.PickupAt,
                 ReturnAt = x.Reservation.ReturnAt,
+                VehicleId = x.Reservation.VehicleId,
                 VehicleName = x.Reservation.Vehicle.VehicleModel.Brand.Name + " " + x.Reservation.Vehicle.VehicleModel.Name,
+                VehicleHasImage = x.Reservation.Vehicle.Image != null,
                 UserId = x.Reservation.UserId,
                 UserFullName = x.Reservation.User.FirstName + " " + x.Reservation.User.LastName
             });
@@ -83,7 +85,9 @@ public class PaymentService : IPaymentService
                 ReservationId = x.ReservationId,
                 PickupAt = x.Reservation.PickupAt,
                 ReturnAt = x.Reservation.ReturnAt,
+                VehicleId = x.Reservation.VehicleId,
                 VehicleName = x.Reservation.Vehicle.VehicleModel.Brand.Name + " " + x.Reservation.Vehicle.VehicleModel.Name,
+                VehicleHasImage = x.Reservation.Vehicle.Image != null,
                 UserId = x.Reservation.UserId,
                 UserFullName = x.Reservation.User.FirstName + " " + x.Reservation.User.LastName
             });
@@ -154,7 +158,7 @@ public class PaymentService : IPaymentService
         {
             intent = await _gateway.CreatePaymentIntentAsync(
                 PaymentRules.ToMinorUnits(reservation.TotalPrice),
-                PaymentRules.Currency,
+                _gateway.Currency,
                 $"RentACar rezervacija #{reservation.Id}",
                 ReservationPaymentHandler.CreateMetadata(reservation));
 
@@ -181,7 +185,7 @@ public class PaymentService : IPaymentService
             ClientSecret = intent.ClientSecret ?? string.Empty,
             PublishableKey = _gateway.PublishableKey,
             Amount = reservation.TotalPrice,
-            Currency = PaymentRules.Currency
+            Currency = _gateway.Currency
         };
     }
 

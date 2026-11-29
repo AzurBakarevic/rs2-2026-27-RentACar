@@ -27,6 +27,7 @@ public class UserService
     private readonly IValidator<PasswordResetRequest> _passwordResetValidator;
     private readonly IValidator<ImageUploadRequest> _imageValidator;
     private readonly PendingEmails _pendingEmails;
+    private readonly TokenVersionCache _tokenVersionCache;
 
     public UserService(
         RentACarDbContext dbContext,
@@ -42,7 +43,8 @@ public class UserService
         IValidator<ImageUploadRequest> imageValidator,
         ICryptoService cryptoService,
         IAuthenticatedUserAccessor authenticatedUser,
-        PendingEmails pendingEmails) : base(dbContext, mapper, insertValidator, updateValidator)
+        PendingEmails pendingEmails,
+        TokenVersionCache tokenVersionCache) : base(dbContext, mapper, insertValidator, updateValidator)
     {
         _loginValidator = loginValidator;
         _registerValidator = registerValidator;
@@ -52,6 +54,7 @@ public class UserService
         _passwordResetValidator = passwordResetValidator;
         _imageValidator = imageValidator;
         _pendingEmails = pendingEmails;
+        _tokenVersionCache = tokenVersionCache;
         _cryptoService = cryptoService;
         _authenticatedUser = authenticatedUser;
     }
@@ -181,6 +184,7 @@ public class UserService
 
         var result = await base.UpdateAsync(id, request);
         await transaction.CommitAsync();
+        _tokenVersionCache.Invalidate(id);
 
         return result;
     }
@@ -215,6 +219,7 @@ public class UserService
 
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
+        _tokenVersionCache.Invalidate(id);
     }
 
     public async Task<ImageResponse> GetImageAsync(int id)
@@ -294,12 +299,19 @@ public class UserService
         entity.TokenVersion++;
 
         await _dbContext.SaveChangesAsync();
+        _tokenVersionCache.Invalidate(entity.Id);
     }
 
-    public Task<bool> IsTokenValidAsync(int userId, int tokenVersion)
-        => _dbContext.Users
+    public async Task<bool> IsTokenValidAsync(int userId, int tokenVersion)
+    {
+        var currentVersion = await _tokenVersionCache.GetOrLoadAsync(userId, () => _dbContext.Users
             .AsNoTracking()
-            .AnyAsync(x => x.Id == userId && !x.IsDeleted && x.IsActive && x.TokenVersion == tokenVersion);
+            .Where(x => x.Id == userId && !x.IsDeleted && x.IsActive)
+            .Select(x => (int?)x.TokenVersion)
+            .FirstOrDefaultAsync());
+
+        return currentVersion == tokenVersion;
+    }
 
     public Task<UserResponse> GetProfileAsync()
     {
@@ -334,6 +346,7 @@ public class UserService
         entity.TokenVersion++;
 
         await _dbContext.SaveChangesAsync();
+        _tokenVersionCache.Invalidate(entity.Id);
     }
 
     public Task<ImageResponse> GetProfileImageAsync() => GetImageAsync(GetCurrentUserId());
@@ -434,6 +447,7 @@ public class UserService
 
         await _dbContext.SaveChangesAsync();
         await transaction.CommitAsync();
+        _tokenVersionCache.Invalidate(userId);
     }
 
     private async Task UpdateImageAsync(int id, byte[]? image)

@@ -2,8 +2,6 @@ namespace RentACar.Services.Helpers;
 
 public static class PaymentRules
 {
-    public const string Currency = "bam";
-
     public const int PaymentDeadlineMinutes = 15;
 
     public const string ExpiredReason = "Rezervacija nije plaćena u roku od 15 minuta.";

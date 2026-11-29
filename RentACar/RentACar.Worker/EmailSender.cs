@@ -11,7 +11,6 @@ public class EmailSender
 {
     private const string SenderName = "RentACar";
     private const int ImplicitSslPort = 465;
-    private const int TimeoutMilliseconds = 30_000;
 
     private readonly SmtpSettings _settings;
 
@@ -28,7 +27,7 @@ public class EmailSender
         mimeMessage.Subject = message.Subject;
         mimeMessage.Body = new TextPart(TextFormat.Plain) { Text = message.Body };
 
-        using var client = new SmtpClient { Timeout = TimeoutMilliseconds };
+        using var client = new SmtpClient { Timeout = (int)TimeSpan.FromSeconds(_settings.TimeoutSeconds).TotalMilliseconds };
 
         await client.ConnectAsync(_settings.Host, _settings.Port, GetSocketOptions(), cancellationToken);
 

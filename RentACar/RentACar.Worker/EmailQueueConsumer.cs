@@ -71,7 +71,8 @@ public class EmailQueueConsumer : BackgroundService
             Port = _settings.Port,
             UserName = _settings.Username,
             Password = _settings.Password,
-            ClientProvidedName = "RentACar.Worker"
+            ClientProvidedName = "RentACar.Worker",
+            RequestedConnectionTimeout = TimeSpan.FromSeconds(_settings.ConnectionTimeoutSeconds)
         };
 
         var delay = RetryDelays[0];

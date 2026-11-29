@@ -1,23 +1,26 @@
+using Microsoft.Extensions.Options;
+using RentACar.Services.Implementations;
 using RentACar.Services.Interfaces;
 
 namespace RentACar.WebAPI.BackgroundServices;
 
 public class ReservationJobsBackgroundService : BackgroundService
 {
-    private static readonly TimeSpan Interval = TimeSpan.FromMinutes(1);
-
     private readonly IServiceScopeFactory _scopeFactory;
     private readonly ILogger<ReservationJobsBackgroundService> _logger;
+    private readonly TimeSpan _interval;
 
-    public ReservationJobsBackgroundService(IServiceScopeFactory scopeFactory, ILogger<ReservationJobsBackgroundService> logger)
+    public ReservationJobsBackgroundService(IServiceScopeFactory scopeFactory, IOptions<BackgroundJobSettings> settings,
+        ILogger<ReservationJobsBackgroundService> logger)
     {
         _scopeFactory = scopeFactory;
         _logger = logger;
+        _interval = TimeSpan.FromSeconds(settings.Value.ReservationJobsIntervalSeconds);
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        using var timer = new PeriodicTimer(Interval);
+        using var timer = new PeriodicTimer(_interval);
 
         do
         {
@@ -44,7 +47,7 @@ public class ReservationJobsBackgroundService : BackgroundService
         }
         catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
         {
-            _logger.LogError(ex, "Reservation jobs failed; retrying in {Interval}.", Interval);
+            _logger.LogError(ex, "Reservation jobs failed; retrying in {Interval}.", _interval);
         }
     }
 }

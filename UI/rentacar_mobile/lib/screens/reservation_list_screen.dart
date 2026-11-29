@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/utils_widgets.dart';
 import '../widgets/reservation_widgets.dart';
+import '../widgets/vehicle_widgets.dart';
 import 'reservation_details_screen.dart';
 
 enum ReservationListFilter {
@@ -301,7 +302,12 @@ class _ReservationCard extends StatelessWidget {
           padding: const EdgeInsets.all(12),
           child: Row(
             children: [
-              DateBadge(reservation.pickupAt),
+              VehicleImage.byId(
+                vehicleId: reservation.vehicleId,
+                hasImage: reservation.vehicleHasImage,
+                width: 88,
+                height: 72,
+              ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(

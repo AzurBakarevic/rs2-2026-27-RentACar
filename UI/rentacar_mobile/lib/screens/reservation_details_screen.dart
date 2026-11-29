@@ -12,6 +12,7 @@ import '../widgets/detail_row.dart';
 import '../widgets/form_page.dart';
 import '../widgets/notice_box.dart';
 import '../widgets/reservation_widgets.dart';
+import '../widgets/vehicle_widgets.dart';
 import 'reservation_payment_screen.dart';
 import 'review_create_screen.dart';
 
@@ -77,6 +78,14 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
     final cancellation = _cancellationNotice(reservation);
     return [
       NoticeBox(message: _error, bottomSpacing: 16),
+      VehicleImage.byId(
+        vehicleId: reservation.vehicleId,
+        hasImage: reservation.vehicleHasImage,
+        height: 180,
+        borderRadius: 16,
+        iconSize: 64,
+      ),
+      const SizedBox(height: 16),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -192,12 +201,15 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
-      ] else if (cancelBlocked != null)
+      ] else if (cancelBlocked != null) ...[
+        const OutlinedButton(onPressed: null, child: Text('Otkaži rezervaciju')),
+        const SizedBox(height: 12),
         Text(
           cancelBlocked,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
+      ],
     ];
   }
 

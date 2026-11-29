@@ -13,7 +13,9 @@ public class PaymentTransactionResponse
     public DateTime PickupAt { get; set; }
     public DateTime ReturnAt { get; set; }
 
+    public int VehicleId { get; set; }
     public string VehicleName { get; set; } = string.Empty;
+    public bool VehicleHasImage { get; set; }
 
     public int UserId { get; set; }
     public string UserFullName { get; set; } = string.Empty;

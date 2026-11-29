@@ -18,9 +18,12 @@ public class StripePaymentGateway : IPaymentGateway
         _stripeClient = stripeClient;
         _logger = logger;
         PublishableKey = settings.Value.PublishableKey;
+        Currency = settings.Value.Currency;
     }
 
     public string PublishableKey { get; }
+
+    public string Currency { get; }
 
     public async Task<GatewayPaymentIntent> CreatePaymentIntentAsync(long amount, string currency, string description,
         IDictionary<string, string> metadata)

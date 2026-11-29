@@ -9,8 +9,6 @@ namespace RentACar.Services.Implementations;
 
 public sealed class RabbitMqEmailPublisher : IEmailPublisher, IAsyncDisposable
 {
-    private static readonly TimeSpan ConnectionTimeout = TimeSpan.FromSeconds(5);
-
     private readonly ConnectionFactory _connectionFactory;
     private readonly ILogger<RabbitMqEmailPublisher> _logger;
 
@@ -31,7 +29,7 @@ public sealed class RabbitMqEmailPublisher : IEmailPublisher, IAsyncDisposable
             UserName = settings.Username,
             Password = settings.Password,
             ClientProvidedName = "RentACar.WebAPI",
-            RequestedConnectionTimeout = ConnectionTimeout,
+            RequestedConnectionTimeout = TimeSpan.FromSeconds(settings.ConnectionTimeoutSeconds),
             AutomaticRecoveryEnabled = false
         };
     }
