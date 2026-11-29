@@ -13,7 +13,9 @@ class PaymentTransaction {
   final int reservationId;
   final DateTime pickupAt;
   final DateTime returnAt;
+  final int vehicleId;
   final String vehicleName;
+  final bool vehicleHasImage;
 
   PaymentTransaction({
     required this.paymentId,
@@ -23,7 +25,9 @@ class PaymentTransaction {
     required this.reservationId,
     required this.pickupAt,
     required this.returnAt,
+    required this.vehicleId,
     required this.vehicleName,
+    required this.vehicleHasImage,
   });
 
   bool get isRefund => status == PaymentStatus.refunded;

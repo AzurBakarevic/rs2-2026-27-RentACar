@@ -8,6 +8,7 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 import '../utils/utils_widgets.dart';
 import '../widgets/form_page.dart';
+import '../widgets/vehicle_widgets.dart';
 import 'reservation_details_screen.dart';
 
 class PaymentHistoryScreen extends StatefulWidget {
@@ -249,40 +250,54 @@ class _TransactionCard extends StatelessWidget {
         onTap: onTap,
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Column(
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: Text(transaction.vehicleName, style: titleStyle)),
-                  const SizedBox(width: 12),
-                  Text(formatMoney(transaction.amount), style: titleStyle),
-                ],
+              VehicleImage.byId(
+                vehicleId: transaction.vehicleId,
+                hasImage: transaction.vehicleHasImage,
+                width: 80,
+                height: 64,
               ),
-              const SizedBox(height: 8),
-              Text(
-                formatDateRange(transaction.pickupAt, transaction.returnAt),
-                style: const TextStyle(fontSize: 15, color: AppColors.textDark),
-              ),
-              const SizedBox(height: 8),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      formatDateTime(transaction.transactionAt),
-                      style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(child: Text(transaction.vehicleName, style: titleStyle)),
+                        const SizedBox(width: 12),
+                        Text(formatMoney(transaction.amount), style: titleStyle),
+                      ],
                     ),
-                  ),
-                  Text(
-                    transaction.isRefund ? 'Vraćeno' : 'Plaćeno',
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: transaction.isRefund ? AppColors.confirmed : AppColors.success,
+                    const SizedBox(height: 8),
+                    Text(
+                      formatDateRange(transaction.pickupAt, transaction.returnAt),
+                      style: const TextStyle(fontSize: 15, color: AppColors.textDark),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            formatDateTime(transaction.transactionAt),
+                            style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
+                          ),
+                        ),
+                        Text(
+                          transaction.isRefund ? 'Vraćeno' : 'Plaćeno',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                            color: transaction.isRefund ? AppColors.confirmed : AppColors.success,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ],
           ),

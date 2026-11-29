@@ -67,7 +67,9 @@ public class PaymentService : IPaymentService
                 ReservationId = x.ReservationId,
                 PickupAt = x.Reservation.PickupAt,
                 ReturnAt = x.Reservation.ReturnAt,
+                VehicleId = x.Reservation.VehicleId,
                 VehicleName = x.Reservation.Vehicle.VehicleModel.Brand.Name + " " + x.Reservation.Vehicle.VehicleModel.Name,
+                VehicleHasImage = x.Reservation.Vehicle.Image != null,
                 UserId = x.Reservation.UserId,
                 UserFullName = x.Reservation.User.FirstName + " " + x.Reservation.User.LastName
             });
@@ -83,7 +85,9 @@ public class PaymentService : IPaymentService
                 ReservationId = x.ReservationId,
                 PickupAt = x.Reservation.PickupAt,
                 ReturnAt = x.Reservation.ReturnAt,
+                VehicleId = x.Reservation.VehicleId,
                 VehicleName = x.Reservation.Vehicle.VehicleModel.Brand.Name + " " + x.Reservation.Vehicle.VehicleModel.Name,
+                VehicleHasImage = x.Reservation.Vehicle.Image != null,
                 UserId = x.Reservation.UserId,
                 UserFullName = x.Reservation.User.FirstName + " " + x.Reservation.User.LastName
             });

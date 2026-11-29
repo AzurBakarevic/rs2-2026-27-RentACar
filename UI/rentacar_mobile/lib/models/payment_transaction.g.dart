@@ -15,7 +15,9 @@ PaymentTransaction _$PaymentTransactionFromJson(Map<String, dynamic> json) =>
       reservationId: (json['reservationId'] as num).toInt(),
       pickupAt: DateTime.parse(json['pickupAt'] as String),
       returnAt: DateTime.parse(json['returnAt'] as String),
+      vehicleId: (json['vehicleId'] as num).toInt(),
       vehicleName: json['vehicleName'] as String,
+      vehicleHasImage: json['vehicleHasImage'] as bool,
     );
 
 const _$PaymentStatusEnumMap = {
