@@ -21,15 +21,21 @@ public class DashboardService : IDashboardService
 
     public async Task<DashboardResponse> GetAsync()
     {
-        return new DashboardResponse
-        {
-            VehicleCount = await _dbContext.Vehicles.CountAsync(),
-            CustomerCount = await _dbContext.Users.CountAsync(x => !x.IsDeleted && x.Role.Name == RoleNames.Customer),
-            ActiveReservationCount = await _dbContext.Reservations.CountAsync(x => ReservationStatuses.Active.Contains(x.Status)),
-            AwaitingConfirmationCount = await _dbContext.Reservations.CountAsync(x =>
-                x.Status == ReservationStatus.Pending && x.Payments.Any(p => p.Status == PaymentStatus.Paid)),
-            ReservationsPerDay = await GetReservationsPerDayAsync()
-        };
+        var dashboard = await _dbContext.Users
+            .GroupBy(_ => 1)
+            .Select(g => new DashboardResponse
+            {
+                VehicleCount = _dbContext.Vehicles.Select(x => x.Id).Count(),
+                CustomerCount = g.Count(x => !x.IsDeleted && x.Role.Name == RoleNames.Customer),
+                ActiveReservationCount = _dbContext.Reservations.Count(x => ReservationStatuses.Active.Contains(x.Status)),
+                AwaitingConfirmationCount = _dbContext.Reservations.Count(x =>
+                    x.Status == ReservationStatus.Pending && x.Payments.Any(p => p.Status == PaymentStatus.Paid))
+            })
+            .FirstOrDefaultAsync() ?? new DashboardResponse();
+
+        dashboard.ReservationsPerDay = await GetReservationsPerDayAsync();
+
+        return dashboard;
     }
 
     private async Task<List<DailyReservationCountResponse>> GetReservationsPerDayAsync()
