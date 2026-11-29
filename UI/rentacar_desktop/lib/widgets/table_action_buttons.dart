@@ -3,11 +3,12 @@ import 'package:material_ui/material_ui.dart';
 import '../utils/app_theme.dart';
 
 class TableActionButtons extends StatelessWidget {
-  const TableActionButtons({super.key, this.onEdit, this.onDelete, this.deleteBlockedReason});
+  const TableActionButtons({super.key, this.onEdit, this.onDelete, this.editBlockedReason, this.deleteBlockedReason});
 
   final VoidCallback? onEdit;
   final VoidCallback? onDelete;
 
+  final String? editBlockedReason;
   final String? deleteBlockedReason;
 
   @override
@@ -15,7 +16,12 @@ class TableActionButtons extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        if (onEdit != null) _ActionButton(icon: Icons.edit_outlined, tooltip: 'Izmijeni', onPressed: onEdit!),
+        if (onEdit != null)
+          _ActionButton(
+            icon: Icons.edit_outlined,
+            tooltip: editBlockedReason ?? 'Izmijeni',
+            onPressed: editBlockedReason == null ? onEdit : null,
+          ),
         if (onEdit != null && onDelete != null) const SizedBox(width: 12),
         if (onDelete != null)
           _ActionButton(
