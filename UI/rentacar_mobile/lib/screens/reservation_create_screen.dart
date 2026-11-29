@@ -300,6 +300,24 @@ class _ReservationCreateScreenState extends State<ReservationCreateScreen> {
       return;
     }
 
+    final calculation = _calculation;
+    if (calculation == null) {
+      return;
+    }
+
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Potvrda rezervacije',
+      content: '${widget.vehicle.name}\n'
+          '${formatDateTime(_period.pickupAt)} – ${formatDateTime(_period.returnAt)}\n'
+          'Ukupno: ${formatMoney(calculation.totalPrice)}\n\n'
+          'Da li želite rezervisati vozilo i nastaviti na plaćanje?',
+      confirmLabel: 'Rezerviši',
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+
     setState(() => _isSubmitting = true);
     try {
       final reservation = await context.read<ReservationProvider>().insert(_request());

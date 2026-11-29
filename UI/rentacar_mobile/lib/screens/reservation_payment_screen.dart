@@ -163,6 +163,17 @@ class _ReservationPaymentScreenState extends State<ReservationPaymentScreen> {
   }
 
   Future<void> _pay() async {
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Potvrda plaćanja',
+      content: 'Da li želite platiti ${formatMoney(_reservation.totalPrice)} '
+          'za rezervaciju vozila ${_reservation.vehicleName}?',
+      confirmLabel: 'Plati',
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+
     setState(() {
       _isPaying = true;
       _error = null;
