@@ -1,8 +1,10 @@
+using RentACar.Model.Requests;
 using RentACar.Model.Responses;
 using RentACar.Model.SearchObjects;
 
 namespace RentACar.Services.Interfaces;
 
-public interface IRoleService : IBaseReadService<RoleResponse, RoleSearchObject>
+public interface IRoleService
+    : IBaseCRUDService<RoleResponse, RoleSearchObject, RoleInsertRequest, RoleUpdateRequest>
 {
 }

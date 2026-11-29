@@ -6,11 +6,13 @@ import '../layouts/master_screen.dart';
 import '../models/brand.dart';
 import '../models/category.dart';
 import '../models/fuel_type.dart';
+import '../models/role.dart';
 import '../models/transmission_type.dart';
 import '../models/vehicle_model.dart';
 import '../providers/brand_provider.dart';
 import '../providers/category_provider.dart';
 import '../providers/fuel_type_provider.dart';
+import '../providers/role_provider.dart';
 import '../providers/transmission_type_provider.dart';
 import '../providers/vehicle_model_provider.dart';
 import '../utils/app_theme.dart';
@@ -29,7 +31,7 @@ class ReferenceDataScreen extends StatelessWidget {
     return MasterScreen(
       title: title,
       child: DefaultTabController(
-        length: 5,
+        length: 6,
         child: Padding(
           padding: const EdgeInsets.fromLTRB(32, 24, 32, 0),
           child: Column(
@@ -45,6 +47,7 @@ class ReferenceDataScreen extends StatelessWidget {
                   Tab(text: 'Kategorije'),
                   Tab(text: 'Gorivo'),
                   Tab(text: 'Mjenjač'),
+                  Tab(text: 'Uloge'),
                 ],
               ),
               Expanded(
@@ -104,6 +107,17 @@ class ReferenceDataScreen extends StatelessWidget {
                         saved: 'Vrsta mjenjača je sačuvana.',
                         deleted: 'Vrsta mjenjača je obrisana.',
                       ),
+                    ),
+                    ReferenceDataTab<Role>(
+                      provider: context.read<RoleProvider>(),
+                      labels: ReferenceDataLabels(
+                        newItem: 'Nova uloga',
+                        editItem: 'Izmjena uloge',
+                        deleteQuestion: (name) => 'Da li želite obrisati ulogu „$name”?',
+                        saved: 'Uloga je sačuvana.',
+                        deleted: 'Uloga je obrisana.',
+                      ),
+                      editBlockedReason: (role) => role.editBlockedReason,
                     ),
                   ],
                 ),

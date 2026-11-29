@@ -31,6 +31,7 @@ class ReferenceDataTab<T extends NamedEntity> extends StatelessWidget {
     this.extraCells,
     this.openForm,
     this.newBlockedReason,
+    this.editBlockedReason,
   });
 
   final BaseProvider<T> provider;
@@ -42,6 +43,8 @@ class ReferenceDataTab<T extends NamedEntity> extends StatelessWidget {
   final Future<bool> Function(BuildContext context, T? item)? openForm;
 
   final Future<String?> Function()? newBlockedReason;
+
+  final String? Function(T item)? editBlockedReason;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +65,7 @@ class ReferenceDataTab<T extends NamedEntity> extends StatelessWidget {
       cells: (item) => [Text(item.name), ...?extraCells?.call(item)],
       openForm: openForm ?? _openNameForm,
       newBlockedReason: newBlockedReason,
+      editBlockedReason: editBlockedReason,
       deleteBlockedReason: (item) => item.deleteBlockedReason,
       padding: const EdgeInsets.fromLTRB(0, 32, 0, 24),
     );

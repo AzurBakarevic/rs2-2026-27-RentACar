@@ -39,6 +39,7 @@ class CrudListView<T> extends StatefulWidget {
     required this.cells,
     required this.openForm,
     this.newBlockedReason,
+    this.editBlockedReason,
     this.deleteBlockedReason,
     this.searchKey = 'name',
     this.extraFilter = const {},
@@ -59,6 +60,8 @@ class CrudListView<T> extends StatefulWidget {
   final Future<bool> Function(BuildContext context, T? item) openForm;
 
   final Future<String?> Function()? newBlockedReason;
+
+  final String? Function(T item)? editBlockedReason;
 
   final String? Function(T item)? deleteBlockedReason;
 
@@ -144,6 +147,7 @@ class _CrudListViewState<T> extends State<CrudListView<T>> {
                 TableActionButtons(
                   onEdit: () => _edit(item),
                   onDelete: () => _delete(item),
+                  editBlockedReason: widget.editBlockedReason?.call(item),
                   deleteBlockedReason: widget.deleteBlockedReason?.call(item),
                 ),
               ],
