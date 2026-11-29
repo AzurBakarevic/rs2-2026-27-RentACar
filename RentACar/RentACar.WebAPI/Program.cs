@@ -92,6 +92,8 @@ builder.Services.AddScoped<IValidator<FuelTypeInsertRequest>, FuelTypeInsertVali
 builder.Services.AddScoped<IValidator<FuelTypeUpdateRequest>, FuelTypeUpdateValidator>();
 builder.Services.AddScoped<IValidator<TransmissionTypeInsertRequest>, TransmissionTypeInsertValidator>();
 builder.Services.AddScoped<IValidator<TransmissionTypeUpdateRequest>, TransmissionTypeUpdateValidator>();
+builder.Services.AddScoped<IValidator<RoleInsertRequest>, RoleInsertValidator>();
+builder.Services.AddScoped<IValidator<RoleUpdateRequest>, RoleUpdateValidator>();
 builder.Services.AddScoped<IValidator<UserInsertRequest>, UserInsertValidator>();
 builder.Services.AddScoped<IValidator<UserUpdateRequest>, UserUpdateValidator>();
 builder.Services.AddScoped<IValidator<UserLoginRequest>, UserLoginValidator>();

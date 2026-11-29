@@ -20,6 +20,13 @@ public class MappingConfig : IRegister
             .Map(dest => dest.DeleteBlockedReason,
                 src => src.Reservations.Any() ? DeleteBlockedReasons.VehicleHasReservations : null);
 
+        config.NewConfig<Role, RoleResponse>()
+            .Map(dest => dest.EditBlockedReason,
+                src => SystemRoles.Names.Contains(src.Name) ? SystemRoles.LockedReason : null)
+            .Map(dest => dest.DeleteBlockedReason,
+                src => SystemRoles.Names.Contains(src.Name) ? SystemRoles.LockedReason
+                    : src.Users.Any() ? DeleteBlockedReasons.RoleInUse : null);
+
         config.NewConfig<Brand, BrandResponse>()
             .Map(dest => dest.DeleteBlockedReason,
                 src => src.Models.Any() ? DeleteBlockedReasons.BrandHasModels : null);
