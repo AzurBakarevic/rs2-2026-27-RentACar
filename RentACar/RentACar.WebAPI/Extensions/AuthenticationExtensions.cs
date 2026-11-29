@@ -1,7 +1,9 @@
 using System.Security.Claims;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.IdentityModel.Tokens;
+using RentACar.Services.Implementations;
 using RentACar.Services.Interfaces;
 using RentACar.WebAPI.Filters;
 using RentACar.WebAPI.Services.AccessManager;
@@ -17,6 +19,10 @@ public static class AuthenticationExtensions
         ValidateSettings(settings);
 
         services.Configure<JwtSettings>(section);
+
+        services.AddMemoryCache();
+        services.AddSingleton(serviceProvider => new TokenVersionCache(
+            serviceProvider.GetRequiredService<IMemoryCache>(), TimeSpan.FromMinutes(settings.TokenCacheMinutes)));
 
         services
             .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
@@ -88,6 +94,11 @@ public static class AuthenticationExtensions
         if (settings.ExpiresInMinutes <= 0)
         {
             throw new InvalidOperationException("JWT lifetime is missing. Set Jwt__ExpiresInMinutes in the .env file.");
+        }
+
+        if (settings.TokenCacheMinutes <= 0)
+        {
+            throw new InvalidOperationException("Token cache duration is missing. Set Jwt__TokenCacheMinutes in the .env file.");
         }
     }
 }
