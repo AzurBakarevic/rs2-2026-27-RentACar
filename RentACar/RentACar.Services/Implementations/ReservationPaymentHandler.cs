@@ -135,7 +135,7 @@ public class ReservationPaymentHandler
     {
         var expectedAmount = PaymentRules.ToMinorUnits(payment.Amount);
         var belongs = intent.Id == payment.StripePaymentIntentId
-                      && intent.Currency == PaymentRules.Currency
+                      && intent.Currency == _gateway.Currency
                       && intent.Amount == expectedAmount
                       && intent.AmountReceived == expectedAmount
                       && intent.Metadata.TryGetValue(ReservationIdKey, out var reservationId)

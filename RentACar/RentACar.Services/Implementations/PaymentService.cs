@@ -154,7 +154,7 @@ public class PaymentService : IPaymentService
         {
             intent = await _gateway.CreatePaymentIntentAsync(
                 PaymentRules.ToMinorUnits(reservation.TotalPrice),
-                PaymentRules.Currency,
+                _gateway.Currency,
                 $"RentACar rezervacija #{reservation.Id}",
                 ReservationPaymentHandler.CreateMetadata(reservation));
 
@@ -181,7 +181,7 @@ public class PaymentService : IPaymentService
             ClientSecret = intent.ClientSecret ?? string.Empty,
             PublishableKey = _gateway.PublishableKey,
             Amount = reservation.TotalPrice,
-            Currency = PaymentRules.Currency
+            Currency = _gateway.Currency
         };
     }
 
