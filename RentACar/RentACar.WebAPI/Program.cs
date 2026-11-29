@@ -3,6 +3,7 @@ using FluentValidation;
 using Mapster;
 using QuestPDF.Infrastructure;
 using RentACar.Model.Requests;
+using RentACar.Services.Helpers;
 using RentACar.Services.Implementations;
 using RentACar.Services.Interfaces;
 using RentACar.Services.Mapping;
@@ -64,7 +65,12 @@ builder.Services.AddSingleton<RecommendationModelCache>();
 builder.Services.AddScoped<IRecommendationService, RecommendationService>();
 builder.Services.AddScoped<IRecommendationTrainingService, RecommendationTrainingService>();
 
+AgencyTime.UseTimeZone(builder.Configuration["Agency:TimeZone"] ?? string.Empty);
 QuestPDF.Settings.License = LicenseType.Community;
+
+var backgroundJobsSection = builder.Configuration.GetSection(BackgroundJobSettings.SectionName);
+(backgroundJobsSection.Get<BackgroundJobSettings>() ?? new BackgroundJobSettings()).Validate();
+builder.Services.Configure<BackgroundJobSettings>(backgroundJobsSection);
 
 builder.Services.AddHostedService<ReservationJobsBackgroundService>();
 builder.Services.AddHostedService<RecommendationTrainingBackgroundService>();

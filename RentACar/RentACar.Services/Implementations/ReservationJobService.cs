@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using RentACar.Model.Enums;
 using RentACar.Model.Exceptions;
 using RentACar.Services.Database;
@@ -11,20 +12,20 @@ namespace RentACar.Services.Implementations;
 
 public class ReservationJobService : IReservationJobService
 {
-    private const int BatchSize = 50;
-
     private readonly RentACarDbContext _dbContext;
     private readonly BaseReservationState _reservationState;
     private readonly PendingEmails _pendingEmails;
     private readonly ILogger<ReservationJobService> _logger;
+    private readonly int _batchSize;
 
     public ReservationJobService(RentACarDbContext dbContext, BaseReservationState reservationState, PendingEmails pendingEmails,
-        ILogger<ReservationJobService> logger)
+        IOptions<BackgroundJobSettings> settings, ILogger<ReservationJobService> logger)
     {
         _dbContext = dbContext;
         _reservationState = reservationState;
         _pendingEmails = pendingEmails;
         _logger = logger;
+        _batchSize = settings.Value.ReservationJobsBatchSize;
     }
 
     public async Task<int> ExpireUnpaidReservationsAsync(CancellationToken cancellationToken)
@@ -38,7 +39,7 @@ public class ReservationJobService : IReservationJobService
                         && !x.Payments.Any(p => p.Status == PaymentStatus.Paid))
             .OrderBy(x => x.CreatedAt)
             .Select(x => x.Id)
-            .Take(BatchSize)
+            .Take(_batchSize)
             .ToListAsync(cancellationToken);
 
         var expired = 0;
@@ -84,7 +85,7 @@ public class ReservationJobService : IReservationJobService
                         && x.PickupAt > now
                         && x.PickupAt <= pickupBefore)
             .OrderBy(x => x.PickupAt)
-            .Take(BatchSize)
+            .Take(_batchSize)
             .Select(x => new
             {
                 Reservation = x,
