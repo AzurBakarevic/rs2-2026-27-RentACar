@@ -192,12 +192,15 @@ class _ReservationDetailsScreenState extends State<ReservationDetailsScreen> {
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
-      ] else if (cancelBlocked != null)
+      ] else if (cancelBlocked != null) ...[
+        const OutlinedButton(onPressed: null, child: Text('Otkaži rezervaciju')),
+        const SizedBox(height: 12),
         Text(
           cancelBlocked,
           textAlign: TextAlign.center,
           style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
         ),
+      ],
     ];
   }
 
