@@ -15,5 +15,10 @@ public class SeasonalPriceConfiguration : IEntityTypeConfiguration<SeasonalPrice
 
         builder.Property(x => x.Name).IsRequired().HasMaxLength(100);
         builder.Property(x => x.IncreasePercentage).HasPrecision(5, 2);
+
+        builder.HasOne(x => x.CreatedByUser)
+            .WithMany()
+            .HasForeignKey(x => x.CreatedByUserId)
+            .OnDelete(DeleteBehavior.Restrict);
     }
 }

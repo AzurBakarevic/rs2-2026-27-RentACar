@@ -594,6 +594,9 @@ namespace RentACar.Services.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CreatedByUserId")
+                        .HasColumnType("int");
+
                     b.Property<DateOnly>("EndDate")
                         .HasColumnType("date");
 
@@ -614,6 +617,8 @@ namespace RentACar.Services.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CreatedByUserId");
+
                     b.ToTable("SeasonalPrices", t =>
                         {
                             t.HasCheckConstraint("CK_SeasonalPrices_IncreasePercentage", "[IncreasePercentage] > 0");
@@ -625,6 +630,7 @@ namespace RentACar.Services.Migrations
                         new
                         {
                             Id = 1,
+                            CreatedByUserId = 1,
                             EndDate = new DateOnly(2027, 1, 5),
                             IncreasePercentage = 10m,
                             IsActive = true,
@@ -634,6 +640,7 @@ namespace RentACar.Services.Migrations
                         new
                         {
                             Id = 2,
+                            CreatedByUserId = 1,
                             EndDate = new DateOnly(2027, 9, 15),
                             IncreasePercentage = 20m,
                             IsActive = true,
@@ -643,6 +650,7 @@ namespace RentACar.Services.Migrations
                         new
                         {
                             Id = 3,
+                            CreatedByUserId = 1,
                             EndDate = new DateOnly(2026, 1, 5),
                             IncreasePercentage = 10m,
                             IsActive = true,
@@ -652,6 +660,7 @@ namespace RentACar.Services.Migrations
                         new
                         {
                             Id = 4,
+                            CreatedByUserId = 1,
                             EndDate = new DateOnly(2026, 9, 15),
                             IncreasePercentage = 20m,
                             IsActive = true,
@@ -1483,6 +1492,17 @@ namespace RentACar.Services.Migrations
                         .IsRequired();
 
                     b.Navigation("Reservation");
+                });
+
+            modelBuilder.Entity("RentACar.Services.Database.SeasonalPrice", b =>
+                {
+                    b.HasOne("RentACar.Services.Database.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
                 });
 
             modelBuilder.Entity("RentACar.Services.Database.User", b =>
