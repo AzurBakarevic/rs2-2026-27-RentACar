@@ -74,7 +74,7 @@ public class ReviewService : BaseReadService<Review, ReviewResponse, ReviewSearc
             .Where(x => x.Id == request.ReservationId && x.UserId == userId)
             .Select(x => new { x.Status, HasReview = x.Review != null })
             .FirstOrDefaultAsync()
-            ?? throw new KeyNotFoundException($"Reservation with id {request.ReservationId} not found.");
+            ?? throw new NotFoundException($"Reservation with id {request.ReservationId} not found.");
 
         if (reservation.Status != ReservationStatus.Completed)
         {
@@ -104,7 +104,7 @@ public class ReviewService : BaseReadService<Review, ReviewResponse, ReviewSearc
 
         if (deleted == 0)
         {
-            throw new KeyNotFoundException($"Review with id {id} not found.");
+            throw new NotFoundException($"Review with id {id} not found.");
         }
     }
 }

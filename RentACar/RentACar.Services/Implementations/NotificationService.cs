@@ -1,5 +1,6 @@
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using RentACar.Model.Exceptions;
 using RentACar.Model.Responses;
 using RentACar.Model.SearchObjects;
 using RentACar.Services.Database;
@@ -46,7 +47,7 @@ public class NotificationService : BaseReadService<Notification, NotificationRes
 
         if (updated == 0)
         {
-            throw new KeyNotFoundException($"Notification with id {id} not found.");
+            throw new NotFoundException($"Notification with id {id} not found.");
         }
     }
 

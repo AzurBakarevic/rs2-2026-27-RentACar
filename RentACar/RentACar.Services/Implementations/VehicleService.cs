@@ -142,7 +142,7 @@ public class VehicleService
 
         if (image == null || image.Length == 0)
         {
-            throw new KeyNotFoundException($"Image for vehicle with id {id} not found.");
+            throw new NotFoundException($"Image for vehicle with id {id} not found.");
         }
 
         return new ImageResponse
@@ -162,7 +162,7 @@ public class VehicleService
 
         if (updated == 0)
         {
-            throw new KeyNotFoundException($"Vehicle with id {id} not found.");
+            throw new NotFoundException($"Vehicle with id {id} not found.");
         }
     }
 

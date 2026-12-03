@@ -1,6 +1,7 @@
 using FluentValidation;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using RentACar.Model.Exceptions;
 using RentACar.Model.SearchObjects;
 using RentACar.Services.Database;
 using RentACar.Services.Interfaces;
@@ -46,7 +47,7 @@ public abstract class BaseCRUDService<TEntity, TResponse, TSearch, TInsertReques
         await _updateValidator.ValidateAndThrowAsync(request);
 
         var entity = await GetQuery().FirstOrDefaultAsync(x => x.Id == id)
-            ?? throw new KeyNotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
+            ?? throw new NotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
 
         MapUpdateRequestToEntity(request, entity);
 
@@ -60,7 +61,7 @@ public abstract class BaseCRUDService<TEntity, TResponse, TSearch, TInsertReques
     public virtual async Task DeleteAsync(int id)
     {
         var entity = await GetQuery().FirstOrDefaultAsync(x => x.Id == id)
-            ?? throw new KeyNotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
+            ?? throw new NotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
 
         await BeforeDeleteAsync(entity);
 
