@@ -12,10 +12,10 @@ void main() {
     });
 
     test('e-mail, telefon i korisničko ime', () {
-      expect(validateEmail('amar.hodzic'), 'E-mail nije ispravnog formata.');
+      expect(validateEmail('amar.hodzic'), 'Unesite e-mail u formatu: ime@domena.ba.');
       expect(validateEmail(' amar@example.com '), isNull);
       expect(validatePhone('061 111 222'), isNull);
-      expect(validatePhone('061'), 'Broj telefona nije ispravnog formata.');
+      expect(validatePhone('061'), 'Unesite broj telefona u formatu: 061 111 222 ili +387 61 111 222 (cifre, razmak, / ili -, najmanje 6 znakova).');
       expect(validateUsername('am'), 'Korisničko ime mora imati između 3 i 50 znakova.');
       expect(validateUsername('amar.hodžić'), startsWith('Korisničko ime smije sadržavati'));
       expect(validateUsername('amar.hodzic'), isNull);

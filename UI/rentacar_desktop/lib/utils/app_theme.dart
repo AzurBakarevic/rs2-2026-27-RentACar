@@ -43,6 +43,7 @@ ThemeData buildAppTheme() {
       enabledBorder: inputBorder,
       focusedBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.primary, width: 2)),
       hintStyle: const TextStyle(color: AppColors.textMuted),
+      errorMaxLines: 3,
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
