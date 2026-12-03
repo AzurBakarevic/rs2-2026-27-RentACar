@@ -37,8 +37,6 @@ public class NotificationService : BaseReadService<Notification, NotificationRes
     protected override IQueryable<Notification> ApplyOrdering(IQueryable<Notification> query)
         => query.OrderByDescending(x => x.CreatedAt).ThenByDescending(x => x.Id);
 
-    public Task<int> GetUnreadCountAsync() => GetQuery().CountAsync(x => !x.IsRead);
-
     public async Task MarkAsReadAsync(int id)
     {
         var updated = await GetQuery()
