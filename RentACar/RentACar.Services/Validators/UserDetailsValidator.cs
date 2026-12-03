@@ -19,7 +19,7 @@ public class UserDetailsValidator : AbstractValidator<IUserDetails>
 
         RuleFor(x => x.PhoneNumber)
             .NotEmpty().WithMessage("Broj telefona je obavezan.")
-            .Matches(@"^\+?[0-9][0-9 /-]{5,28}$").WithMessage("Broj telefona nije ispravnog formata.");
+            .Matches(@"^\+?[0-9][0-9 /-]{5,28}$").WithMessage("Unesite broj telefona u formatu: 061 111 222 ili +387 61 111 222 (cifre, razmak, / ili -, najmanje 6 znakova).");
 
         RuleFor(x => x.Username)
             .NotEmpty().WithMessage("Korisničko ime je obavezno.")

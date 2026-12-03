@@ -8,4 +8,7 @@ public class SeasonalPrice : IEntity
     public DateOnly EndDate { get; set; }
     public decimal IncreasePercentage { get; set; }
     public bool IsActive { get; set; } = true;
+
+    public int CreatedByUserId { get; set; }
+    public User CreatedByUser { get; set; } = null!;
 }

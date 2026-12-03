@@ -53,7 +53,7 @@ public class ExceptionFilter : ExceptionFilterAttribute
                 _logger.LogWarning("Client rule on {Method} {Path}: {Message}", request.Method, request.Path, clientException.Message);
                 break;
 
-            case KeyNotFoundException:
+            case NotFoundException:
                 context.ModelState.AddModelError(ClientErrorKey, "Traženi zapis nije pronađen.");
                 status = StatusCodes.Status404NotFound;
                 _logger.LogInformation("{Message} ({Method} {Path})", context.Exception.Message, request.Method, request.Path);

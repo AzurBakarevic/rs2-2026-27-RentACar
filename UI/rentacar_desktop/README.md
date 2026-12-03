@@ -1,17 +1,23 @@
-# rentacar_desktop
+# RentACar desktop
 
-A new Flutter project.
+Flutter aplikacija za Windows namijenjena administratoru agencije. Obuhvata Dashboard, vozila, dodatnu opremu,
+servise, sezonske cijene, rezervacije, korisnike, recenzije, šifarnike i PDF izvještaje.
 
-## Getting Started
+## Pokretanje iz izvornog koda
 
-This project is a starting point for a Flutter application.
+Potrebni su Flutter SDK i Visual Studio s opcijom „Desktop development with C++”. API mora biti pokrenut
+(upute su u glavnom [README.md](../../README.md)).
 
-A few resources to get you started if this is your first Flutter project:
+```
+cd UI/rentacar_desktop
+flutter pub get
+flutter run -d windows
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Aplikacija se spaja na API na adresi `http://localhost:5001/`. Druga adresa se zadaje pri pokretanju:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter run -d windows --dart-define=API_BASE_URL=http://adresa:port/
+```
+
+Prijava: korisničko ime `desktop`, lozinka `test`.

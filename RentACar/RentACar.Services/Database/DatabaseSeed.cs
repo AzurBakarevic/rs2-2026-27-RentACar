@@ -133,7 +133,8 @@ public static class DatabaseSeed
                 Name = "Zimski praznici",
                 StartDate = new DateOnly(2026, 12, 20),
                 EndDate = new DateOnly(2027, 1, 5),
-                IncreasePercentage = 10m
+                IncreasePercentage = 10m,
+                CreatedByUserId = 1
             },
             new SeasonalPrice
             {
@@ -141,7 +142,8 @@ public static class DatabaseSeed
                 Name = "Ljetna sezona",
                 StartDate = new DateOnly(2027, 6, 15),
                 EndDate = new DateOnly(2027, 9, 15),
-                IncreasePercentage = 20m
+                IncreasePercentage = 20m,
+                CreatedByUserId = 1
             },
             new SeasonalPrice
             {
@@ -149,7 +151,8 @@ public static class DatabaseSeed
                 Name = "Zimski praznici 2025/26",
                 StartDate = new DateOnly(2025, 12, 20),
                 EndDate = new DateOnly(2026, 1, 5),
-                IncreasePercentage = 10m
+                IncreasePercentage = 10m,
+                CreatedByUserId = 1
             },
             new SeasonalPrice
             {
@@ -157,7 +160,8 @@ public static class DatabaseSeed
                 Name = "Ljetna sezona 2026",
                 StartDate = new DateOnly(2026, 6, 15),
                 EndDate = new DateOnly(2026, 9, 15),
-                IncreasePercentage = 20m
+                IncreasePercentage = 20m,
+                CreatedByUserId = 1
             });
     }
 

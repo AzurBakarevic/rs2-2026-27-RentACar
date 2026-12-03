@@ -1,6 +1,7 @@
 using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
+using RentACar.Model.Exceptions;
 using RentACar.Model.Responses;
 using RentACar.Model.SearchObjects;
 using RentACar.Services.Database;
@@ -67,6 +68,6 @@ public abstract class BaseReadService<TEntity, TResponse, TSearch> : IBaseReadSe
             .ProjectToType<TResponse>(_mapper.Config)
             .FirstOrDefaultAsync();
 
-        return item ?? throw new KeyNotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
+        return item ?? throw new NotFoundException($"{typeof(TEntity).Name} with id {id} not found.");
     }
 }

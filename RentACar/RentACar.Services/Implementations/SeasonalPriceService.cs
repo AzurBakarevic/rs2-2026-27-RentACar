@@ -14,12 +14,16 @@ public class SeasonalPriceService
     : BaseCRUDService<SeasonalPrice, SeasonalPriceResponse, SeasonalPriceSearchObject, SeasonalPriceInsertRequest, SeasonalPriceUpdateRequest>,
       ISeasonalPriceService
 {
+    private readonly IAuthenticatedUserAccessor _authenticatedUser;
+
     public SeasonalPriceService(
         RentACarDbContext dbContext,
         IMapper mapper,
         IValidator<SeasonalPriceInsertRequest> insertValidator,
-        IValidator<SeasonalPriceUpdateRequest> updateValidator) : base(dbContext, mapper, insertValidator, updateValidator)
+        IValidator<SeasonalPriceUpdateRequest> updateValidator,
+        IAuthenticatedUserAccessor authenticatedUser) : base(dbContext, mapper, insertValidator, updateValidator)
     {
+        _authenticatedUser = authenticatedUser;
     }
 
     protected override IQueryable<SeasonalPrice> ApplyFilters(IQueryable<SeasonalPrice> query, SeasonalPriceSearchObject search)
@@ -40,7 +44,11 @@ public class SeasonalPriceService
     protected override IQueryable<SeasonalPrice> ApplyOrdering(IQueryable<SeasonalPrice> query)
         => query.OrderByDescending(x => x.StartDate).ThenBy(x => x.Name);
 
-    protected override Task BeforeInsertAsync(SeasonalPriceInsertRequest request, SeasonalPrice entity) => ValidateAsync(entity);
+    protected override Task BeforeInsertAsync(SeasonalPriceInsertRequest request, SeasonalPrice entity)
+    {
+        entity.CreatedByUserId = _authenticatedUser.GetUserId() ?? throw new UnauthorizedAccessException();
+        return ValidateAsync(entity);
+    }
 
     protected override Task BeforeUpdateAsync(SeasonalPriceUpdateRequest request, SeasonalPrice entity) => ValidateAsync(entity);
 

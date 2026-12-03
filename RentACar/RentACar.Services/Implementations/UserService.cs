@@ -196,7 +196,7 @@ public class UserService
         await LockUserAsync(id);
 
         var entity = await GetQuery().FirstOrDefaultAsync(x => x.Id == id)
-            ?? throw new KeyNotFoundException($"User with id {id} not found.");
+            ?? throw new NotFoundException($"User with id {id} not found.");
 
         if (entity.Id == _authenticatedUser.GetUserId())
         {
@@ -232,7 +232,7 @@ public class UserService
 
         if (image == null || image.Length == 0)
         {
-            throw new KeyNotFoundException($"Profile image for user with id {id} not found.");
+            throw new NotFoundException($"Profile image for user with id {id} not found.");
         }
 
         return new ImageResponse
@@ -458,7 +458,7 @@ public class UserService
 
         if (updated == 0)
         {
-            throw new KeyNotFoundException($"User with id {id} not found.");
+            throw new NotFoundException($"User with id {id} not found.");
         }
     }
 
@@ -508,7 +508,7 @@ public class UserService
     {
         var id = GetCurrentUserId();
         return await GetQuery().FirstOrDefaultAsync(x => x.Id == id)
-            ?? throw new KeyNotFoundException($"User with id {id} not found.");
+            ?? throw new NotFoundException($"User with id {id} not found.");
     }
 
     private void SetPassword(User entity, string password)

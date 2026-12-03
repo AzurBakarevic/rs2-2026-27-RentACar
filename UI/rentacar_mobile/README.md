@@ -1,17 +1,24 @@
-# rentacar_mobile
+# RentACar mobilna
 
-A new Flutter project.
+Flutter aplikacija za Android namijenjena korisnicima agencije. Obuhvata početni ekran s preporukama, pregled
+vozila, rezervaciju s plaćanjem karticom, historiju rezervacija i plaćanja, recenzije, notifikacije i profil.
 
-## Getting Started
+## Pokretanje iz izvornog koda
 
-This project is a starting point for a Flutter application.
+Potrebni su Flutter SDK i Android Studio s pokrenutim Android emulatorom. API mora biti pokrenut (upute su u
+glavnom [README.md](../../README.md)).
 
-A few resources to get you started if this is your first Flutter project:
+```
+cd UI/rentacar_mobile
+flutter pub get
+flutter run
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+Aplikacija se spaja na API na adresi `http://10.0.2.2:5001/`, koja u Android emulatoru označava računar na kojem
+radi API. Druga adresa se zadaje pri pokretanju:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```
+flutter run --dart-define=API_BASE_URL=http://adresa:port/
+```
+
+Prijava: korisničko ime `mobile`, lozinka `test`.

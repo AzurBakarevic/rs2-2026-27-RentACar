@@ -3,6 +3,7 @@ using Mapster;
 using MapsterMapper;
 using Microsoft.EntityFrameworkCore;
 using RentACar.Model.Constants;
+using RentACar.Model.Exceptions;
 using RentACar.Model.Enums;
 using RentACar.Model.Requests;
 using RentACar.Model.Responses;
@@ -205,7 +206,7 @@ public class ReservationService : BaseReadService<Reservation, ReservationRespon
                 _dbContext.Reservations.FromSql($"SELECT * FROM Reservations WITH (UPDLOCK, ROWLOCK) WHERE Id = {id}"))
             .Where(x => x.Id == id)
             .FirstOrDefaultAsync()
-            ?? throw new KeyNotFoundException($"Reservation with id {id} not found.");
+            ?? throw new NotFoundException($"Reservation with id {id} not found.");
 
         var state = _reservationState.GetReservationState(reservation.Status);
         await action(state, reservation);

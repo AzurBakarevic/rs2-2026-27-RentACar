@@ -12,7 +12,9 @@ Map<String, dynamic> transactionJson(int status) => {
       'reservationId': 7,
       'pickupAt': '2026-10-12T07:00:00Z',
       'returnAt': '2026-10-15T07:00:00Z',
+      'vehicleId': 1,
       'vehicleName': 'Volkswagen Golf',
+      'vehicleHasImage': true,
       'userId': 3,
       'userFullName': 'Haris Hadžić',
     };

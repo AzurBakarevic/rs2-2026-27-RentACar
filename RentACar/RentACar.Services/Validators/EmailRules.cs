@@ -10,7 +10,7 @@ public static class EmailRules
     {
         return rule
             .NotEmpty().WithMessage("E-mail je obavezan.")
-            .EmailAddress().WithMessage("E-mail nije ispravnog formata.")
+            .EmailAddress().WithMessage("Unesite e-mail u formatu: ime@domena.ba.")
             .MaximumLength(MaxLength).WithMessage($"E-mail može imati najviše {MaxLength} znakova.");
     }
 }

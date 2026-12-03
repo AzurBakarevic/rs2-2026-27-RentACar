@@ -11,13 +11,6 @@ public class NotificationsController : BaseReadController<NotificationResponse, 
     {
     }
 
-    [HttpGet("UnreadCount")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
-    public async Task<int> GetUnreadCount()
-    {
-        return await _service.GetUnreadCountAsync();
-    }
-
     [HttpPut("{id:int}/Read")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

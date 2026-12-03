@@ -235,7 +235,7 @@ public class PaymentService : IPaymentService
                    .FromSql($"SELECT * FROM Reservations WITH (UPDLOCK, ROWLOCK) WHERE Id = {reservationId}")
                    .Where(x => x.Id == reservationId && x.UserId == userId)
                    .FirstOrDefaultAsync()
-               ?? throw new KeyNotFoundException($"Reservation with id {reservationId} not found.");
+               ?? throw new NotFoundException($"Reservation with id {reservationId} not found.");
     }
 
     private static void EnsurePending(Reservation reservation)
