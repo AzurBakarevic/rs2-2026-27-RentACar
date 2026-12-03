@@ -2,7 +2,7 @@
 
 Seminarski rad iz predmeta Razvoj softvera II: sistem za iznajmljivanje vozila.
 Backend je .NET 10 Web API sa SQL Serverom i pomoćnim servisom (Worker) koji preko RabbitMQ-a prima poruke i šalje
-e-mailove; desktop (administracija) i mobilna aplikacija (korisnici) rade se u Flutteru.
+e-mailove; desktop (administracija) i mobilna aplikacija (korisnici) napravljene su u Flutteru.
 
 ## Pokretanje
 
@@ -38,7 +38,49 @@ dotnet run --project RentACar.Worker
 
 Dokumentacija API-ja (Scalar) je tada (Development okruženje) na `http://localhost:5001/scalar`.
 
-Desktop i mobilna aplikacija su u izradi; upute za njihovo pokretanje bit će dodane kad budu gotove.
+### Desktop aplikacija
+
+Potrebni su Flutter SDK i Visual Studio s opcijom „Desktop development with C++”. Uz pokrenut API:
+
+```
+cd UI/rentacar_desktop
+flutter pub get
+flutter run -d windows
+```
+
+### Mobilna aplikacija
+
+Potrebni su Flutter SDK i Android Studio s pokrenutim Android emulatorom. Uz pokrenut API:
+
+```
+cd UI/rentacar_mobile
+flutter pub get
+flutter run
+```
+
+Desktop aplikacija se spaja na `http://localhost:5001/`, a mobilna na `http://10.0.2.2:5001/` (u Android emulatoru
+to je adresa računara na kojem radi API). Drugačija adresa API-ja zadaje se pri pokretanju, npr.
+`flutter run --dart-define=API_BASE_URL=http://adresa:port/`.
+
+## Plaćanje (Stripe, test način)
+
+Rezervacija se plaća u mobilnoj aplikaciji, u Stripe formi za unos kartice. Stripe radi u test načinu, pa novac nije
+stvaran i koristi se testna kartica:
+
+- broj kartice `4242 4242 4242 4242`;
+- bilo koji datum isteka u budućnosti i bilo koji CVC (te poštanski broj, ako ga forma traži).
+
+Kad administrator odbije ili otkaže plaćenu rezervaciju, ili je korisnik otkaže na vrijeme, uplata se vraća na karticu.
+
+## Početni podaci i provjera rezervacija
+
+Početni podaci sadrže samo završene i otkazane rezervacije. Zato Dashboard na početku pokazuje 0 aktivnih
+rezervacija i 0 rezervacija na čekanju. Tok rezervacije provjerava se ovako:
+
+1. U mobilnoj aplikaciji (`mobile` / `test`) izabrati period i vozilo, napraviti rezervaciju i platiti je testnom
+   karticom u roku od 15 minuta. Neplaćena rezervacija se nakon tog roka automatski otkazuje.
+2. U desktop aplikaciji (`desktop` / `test`) plaćenu rezervaciju potvrditi ili odbiti (uz razlog).
+3. Potvrđenu rezervaciju administrator može otkazati, a nakon vremena preuzimanja i završiti.
 
 ## Pristupni podaci
 
@@ -47,7 +89,8 @@ Desktop i mobilna aplikacija su u izradi; upute za njihovo pokretanje bit će do
 | Desktop verzija | desktop | test | Administrator |
 | Mobilna verzija | mobile | test | Korisnik |
 
-Sistem ima dvije uloge: Administrator (desktop aplikacija) i Korisnik (mobilna aplikacija).
+Sistemske uloge su Administrator (desktop aplikacija) i Korisnik (mobilna aplikacija). Administrator u šifarnicima
+može dodati i nove uloge, ali pristup aplikacijama daju samo ove dvije.
 Ostali početni korisnici (npr. `amar.hodzic`) također imaju lozinku `test`.
 
 ## Sistem preporuke
