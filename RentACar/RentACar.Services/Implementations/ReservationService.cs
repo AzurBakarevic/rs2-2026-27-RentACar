@@ -91,13 +91,13 @@ public class ReservationService : BaseReadService<Reservation, ReservationRespon
         if (search.From.HasValue)
         {
             var from = AgencyTime.AsUtc(search.From.Value);
-            query = query.Where(x => x.ReturnAt > from);
+            query = query.Where(x => x.PickupAt >= from);
         }
 
         if (search.To.HasValue)
         {
             var to = AgencyTime.AsUtc(search.To.Value);
-            query = query.Where(x => x.PickupAt < to);
+            query = query.Where(x => x.ReturnAt < to);
         }
 
         return query;

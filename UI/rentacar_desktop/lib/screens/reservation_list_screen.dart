@@ -53,7 +53,8 @@ class _ReservationListScreenState extends State<ReservationListScreen> {
   final _searchController = TextEditingController();
   final _scrollController = ScrollController();
   Timer? _searchDebounce;
-  DateTime? _date;
+  DateTime? _dateFrom;
+  DateTime? _dateTo;
   ReservationStatus? _status;
 
   @override
@@ -72,17 +73,20 @@ class _ReservationListScreenState extends State<ReservationListScreen> {
   }
 
   Map<String, dynamic> _buildFilter() {
-    final date = _date;
+    final dateFrom = _dateFrom;
+    final dateTo = _dateTo;
     final user = widget.activeOfUser;
     return {
       if (user != null) ...{'userId': user.id, 'isActive': true},
       'text': _searchController.text.trim(),
       'status': _status?.apiValue,
-      if (date != null) ...{'from': date, 'to': DateTime(date.year, date.month, date.day + 1)},
+      'from': dateFrom,
+      'to': dateTo == null ? null : DateTime(dateTo.year, dateTo.month, dateTo.day + 1),
     };
   }
 
-  bool get _isFiltered => _searchController.text.trim().isNotEmpty || _date != null || _status != null;
+  bool get _isFiltered =>
+      _searchController.text.trim().isNotEmpty || _dateFrom != null || _dateTo != null || _status != null;
 
   @override
   Widget build(BuildContext context) {
@@ -99,7 +103,18 @@ class _ReservationListScreenState extends State<ReservationListScreen> {
             hintText: 'po korisniku ili vozilu',
             onChanged: _onSearchChanged,
             filters: [
-              DateFilterField(value: _date, onChanged: _onDateChanged),
+              DateFilterField(
+                value: _dateFrom,
+                hintText: 'Od datuma',
+                lastDate: _dateTo,
+                onChanged: _onDateFromChanged,
+              ),
+              DateFilterField(
+                value: _dateTo,
+                hintText: 'Do datuma',
+                firstDate: _dateFrom,
+                onChanged: _onDateToChanged,
+              ),
               _StatusFilter(
                 value: _status,
                 statuses: user == null
@@ -184,8 +199,13 @@ class _ReservationListScreenState extends State<ReservationListScreen> {
     _searchDebounce = Timer(const Duration(milliseconds: 400), _search);
   }
 
-  void _onDateChanged(DateTime? value) {
-    setState(() => _date = value);
+  void _onDateFromChanged(DateTime? value) {
+    setState(() => _dateFrom = value);
+    _search();
+  }
+
+  void _onDateToChanged(DateTime? value) {
+    setState(() => _dateTo = value);
     _search();
   }
 
