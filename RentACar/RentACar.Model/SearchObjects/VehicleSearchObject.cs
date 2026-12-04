@@ -13,6 +13,8 @@ public class VehicleSearchObject : BaseSearchObject
     public decimal? MinPricePerDay { get; set; }
     public decimal? MaxPricePerDay { get; set; }
 
+    public int? SeatCount { get; set; }
+
     public bool? IsActive { get; set; }
 
     public DateTime? AvailableFrom { get; set; }
