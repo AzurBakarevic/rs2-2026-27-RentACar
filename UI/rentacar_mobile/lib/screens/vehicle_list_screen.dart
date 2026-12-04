@@ -434,6 +434,7 @@ class _VehicleListScreenState extends State<VehicleListScreen> {
       'transmissionTypeId': _filter.transmissionTypeId,
       'minPricePerDay': _filter.minPrice,
       'maxPricePerDay': _filter.maxPrice,
+      'seatCount': _filter.seatCount,
       'page': page,
       'pageSize': _pageSize,
       'includeTotalCount': true,

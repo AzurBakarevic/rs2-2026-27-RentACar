@@ -80,6 +80,11 @@ public class VehicleService
             query = query.Where(x => x.PricePerDay <= search.MaxPricePerDay.Value);
         }
 
+        if (search.SeatCount.HasValue)
+        {
+            query = query.Where(x => x.SeatCount == search.SeatCount.Value);
+        }
+
         if (search.IsActive.HasValue)
         {
             query = query.Where(x => x.IsActive == search.IsActive.Value);

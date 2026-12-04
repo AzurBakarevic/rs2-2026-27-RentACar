@@ -58,6 +58,7 @@ class RentACarApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       navigatorKey: navigatorKey,
       theme: buildAppTheme(),
+      scrollBehavior: const MaterialScrollBehavior().copyWith(overscroll: false),
       locale: const Locale('bs'),
       supportedLocales: const [Locale('bs')],
       localizationsDelegates: GlobalMaterialLocalizations.delegates,

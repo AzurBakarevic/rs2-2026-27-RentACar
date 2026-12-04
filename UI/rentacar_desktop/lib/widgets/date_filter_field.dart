@@ -4,11 +4,20 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 
 class DateFilterField extends StatelessWidget {
-  const DateFilterField({super.key, required this.value, required this.onChanged, this.hintText = 'Datum'});
+  const DateFilterField({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    this.hintText = 'Datum',
+    this.firstDate,
+    this.lastDate,
+  });
 
   final DateTime? value;
   final ValueChanged<DateTime?> onChanged;
   final String hintText;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
 
   @override
   Widget build(BuildContext context) {
@@ -39,11 +48,19 @@ class DateFilterField extends StatelessWidget {
 
   Future<void> _pick(BuildContext context) async {
     final now = DateTime.now();
+    final first = firstDate ?? DateTime(now.year - 10);
+    final last = lastDate ?? DateTime(now.year + 5, 12, 31);
+    var initial = value ?? DateTime(now.year, now.month, now.day);
+    if (initial.isBefore(first)) {
+      initial = first;
+    } else if (initial.isAfter(last)) {
+      initial = last;
+    }
     final picked = await showDatePicker(
       context: context,
-      initialDate: value ?? now,
-      firstDate: DateTime(now.year - 10),
-      lastDate: DateTime(now.year + 5, 12, 31),
+      initialDate: initial,
+      firstDate: first,
+      lastDate: last,
     );
     if (picked != null) {
       onChanged(picked);
