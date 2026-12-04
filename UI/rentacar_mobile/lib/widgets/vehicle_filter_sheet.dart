@@ -5,17 +5,21 @@ import '../utils/app_theme.dart';
 import '../utils/formatters.dart';
 
 class VehicleFilter {
-  const VehicleFilter({this.fuelTypeId, this.transmissionTypeId, this.minPrice, this.maxPrice});
+  const VehicleFilter({this.fuelTypeId, this.transmissionTypeId, this.minPrice, this.maxPrice, this.seatCount});
 
   final int? fuelTypeId;
   final int? transmissionTypeId;
   final double? minPrice;
   final double? maxPrice;
+  final int? seatCount;
+
+  static const seatCountOptions = [1, 2, 3, 4, 5, 6, 7, 8, 9];
 
   int get activeCount =>
       (fuelTypeId == null ? 0 : 1) +
       (transmissionTypeId == null ? 0 : 1) +
-      (minPrice == null && maxPrice == null ? 0 : 1);
+      (minPrice == null && maxPrice == null ? 0 : 1) +
+      (seatCount == null ? 0 : 1);
 }
 
 class VehicleFilterSheet extends StatefulWidget {
@@ -37,6 +41,7 @@ class VehicleFilterSheet extends StatefulWidget {
 class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
   late int? _fuelTypeId = widget.initial.fuelTypeId;
   late int? _transmissionTypeId = widget.initial.transmissionTypeId;
+  late int? _seatCount = widget.initial.seatCount;
   late final TextEditingController _minPrice = TextEditingController(text: _toInput(widget.initial.minPrice));
   late final TextEditingController _maxPrice = TextEditingController(text: _toInput(widget.initial.maxPrice));
   String? _priceError;
@@ -63,6 +68,9 @@ class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
           const SizedBox(height: 20),
           const _Label('Vrsta mjenjača'),
           _buildChoices(widget.transmissionTypes, _transmissionTypeId, (id) => setState(() => _transmissionTypeId = id)),
+          const SizedBox(height: 20),
+          const _Label('Broj sjedišta'),
+          _buildSeatChoices(),
           const SizedBox(height: 20),
           const _Label('Cijena po danu (KM)'),
           Row(
@@ -107,6 +115,26 @@ class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
     );
   }
 
+  Widget _buildSeatChoices() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        ChoiceChip(
+          label: const Text('Sve'),
+          selected: _seatCount == null,
+          onSelected: (_) => setState(() => _seatCount = null),
+        ),
+        for (final count in VehicleFilter.seatCountOptions)
+          ChoiceChip(
+            label: Text('$count'),
+            selected: _seatCount == count,
+            onSelected: (_) => setState(() => _seatCount = count),
+          ),
+      ],
+    );
+  }
+
   Widget _buildPriceField(TextEditingController controller, String label, TextInputAction action) {
     return TextField(
       controller: controller,
@@ -136,7 +164,13 @@ class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
 
     Navigator.pop(
       context,
-      VehicleFilter(fuelTypeId: _fuelTypeId, transmissionTypeId: _transmissionTypeId, minPrice: min, maxPrice: max),
+      VehicleFilter(
+        fuelTypeId: _fuelTypeId,
+        transmissionTypeId: _transmissionTypeId,
+        minPrice: min,
+        maxPrice: max,
+        seatCount: _seatCount,
+      ),
     );
   }
 
