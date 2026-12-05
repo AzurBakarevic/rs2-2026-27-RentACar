@@ -13,7 +13,7 @@ import '../utils/formatters.dart';
 import '../widgets/crud_list_view.dart';
 import '../widgets/data_table_card.dart';
 import '../widgets/status_badge.dart';
-import '../widgets/vehicle_search_field.dart';
+import '../widgets/vehicle_dropdown_field.dart';
 import 'vehicle_details_screen.dart';
 
 class VehicleListScreen extends StatelessWidget {
