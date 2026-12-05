@@ -31,11 +31,6 @@ abstract class BaseProvider<T> with ChangeNotifier {
     return result;
   }
 
-  Future<bool> hasAny() async {
-    final result = await get(filter: {'pageSize': 1});
-    return result.items?.isNotEmpty ?? false;
-  }
-
   Future<T> getById(int id) async {
     final uri = buildUri('$endpoint/$id');
     final response = await send(() => http.get(uri, headers: createHeaders()));
@@ -46,17 +41,6 @@ abstract class BaseProvider<T> with ChangeNotifier {
     final uri = buildUri(endpoint);
     final response = await send(() => http.post(uri, headers: createHeaders(), body: jsonEncode(request)));
     return fromJson(jsonDecode(response.body));
-  }
-
-  Future<T> update(int id, Map<String, dynamic> request) async {
-    final uri = buildUri('$endpoint/$id');
-    final response = await send(() => http.put(uri, headers: createHeaders(), body: jsonEncode(request)));
-    return fromJson(jsonDecode(response.body));
-  }
-
-  Future<void> remove(int id) async {
-    final uri = buildUri('$endpoint/$id');
-    await send(() => http.delete(uri, headers: createHeaders()));
   }
 
   T fromJson(dynamic data);

@@ -10,14 +10,10 @@ class AuthProvider with ChangeNotifier {
   static const String customerRole = 'Korisnik';
 
   static String? _accessToken;
-  static int? _userId;
 
   static String? get accessToken => _accessToken;
-  static int? get userId => _userId;
 
   static void Function(String message)? onSessionExpired;
-
-  bool get isAuthenticated => _accessToken != null;
 
   Future<void> login(String username, String password) async {
     final response = await _postAnonymous('Access/Login', {'username': username, 'password': password});
@@ -28,7 +24,6 @@ class AuthProvider with ChangeNotifier {
     }
 
     _accessToken = data['accessToken'];
-    _userId = data['userId'];
     notifyListeners();
   }
 
@@ -70,7 +65,6 @@ class AuthProvider with ChangeNotifier {
 
   static void _clearSession() {
     _accessToken = null;
-    _userId = null;
   }
 
   static Future<http.Response> _postAnonymous(String path, Map<String, dynamic> body) {

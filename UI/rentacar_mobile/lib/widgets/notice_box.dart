@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../utils/app_theme.dart';
 
-enum NoticeType { error, info, warning, success }
+enum NoticeType { error, info, warning }
 
 class NoticeBox extends StatelessWidget {
   const NoticeBox({super.key, required this.message, this.type = NoticeType.error, this.bottomSpacing = 20});
@@ -22,7 +22,6 @@ class NoticeBox extends StatelessWidget {
       NoticeType.error => (AppColors.errorBackground, AppColors.error),
       NoticeType.info => (AppColors.infoBackground, AppColors.textDark),
       NoticeType.warning => (AppColors.warningBackground, AppColors.warning),
-      NoticeType.success => (AppColors.successBackground, AppColors.success),
     };
 
     return Container(
