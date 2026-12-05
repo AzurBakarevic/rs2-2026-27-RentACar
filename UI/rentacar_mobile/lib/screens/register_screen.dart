@@ -158,7 +158,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     try {
       await signIn(context, values['username'] as String, values['password'] as String);
       if (mounted) {
-        openHome(context);
+        openHome(context, message: 'Nalog je uspješno kreiran.');
       }
     } catch (e) {
       debugPrint('Prijava nakon registracije nije uspjela: $e');
