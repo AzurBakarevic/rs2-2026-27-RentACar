@@ -362,6 +362,8 @@ class _EquipmentRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final change = onChanged;
+    final isAtMax = quantity >= maxQuantity;
+    final maxLabel = 'Najviše $maxQuantity kom.';
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
@@ -376,6 +378,10 @@ class _EquipmentRow extends StatelessWidget {
                   formatPricePerDay(equipment.pricePerDay),
                   style: const TextStyle(fontSize: 14, color: AppColors.textMuted),
                 ),
+                if (isAtMax) ...[
+                  const SizedBox(height: 2),
+                  Text(maxLabel, style: const TextStyle(fontSize: 14, color: AppColors.warning)),
+                ],
               ],
             ),
           ),
@@ -394,8 +400,8 @@ class _EquipmentRow extends StatelessWidget {
           ),
           _StepButton(
             icon: Icons.add,
-            tooltip: 'Povećaj: ${equipment.name}',
-            onPressed: change != null && quantity < maxQuantity ? () => change(quantity + 1) : null,
+            tooltip: isAtMax ? maxLabel : 'Povećaj: ${equipment.name}',
+            onPressed: change != null && !isAtMax ? () => change(quantity + 1) : null,
           ),
         ],
       ),

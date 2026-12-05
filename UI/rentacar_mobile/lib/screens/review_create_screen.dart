@@ -154,6 +154,16 @@ class _ReviewCreateScreenState extends State<ReviewCreateScreen> {
       return;
     }
 
+    final confirmed = await confirmDialog(
+      context,
+      title: 'Slanje recenzije',
+      content: 'Da li želite poslati recenziju? Poslije slanja ne može se mijenjati.',
+      confirmLabel: 'Pošalji',
+    );
+    if (!confirmed || !mounted) {
+      return;
+    }
+
     setState(() {
       _isSaving = true;
       _error = null;

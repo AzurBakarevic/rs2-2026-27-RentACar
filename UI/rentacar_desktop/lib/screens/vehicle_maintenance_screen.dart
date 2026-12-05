@@ -15,7 +15,7 @@ import '../widgets/crud_list_view.dart';
 import '../widgets/data_table_card.dart';
 import '../widgets/date_filter_field.dart';
 import '../widgets/form_dialog.dart';
-import '../widgets/vehicle_search_field.dart';
+import '../widgets/vehicle_dropdown_field.dart';
 import 'vehicle_list_screen.dart';
 
 class VehicleMaintenanceScreen extends StatefulWidget {
@@ -94,11 +94,7 @@ class _VehicleMaintenanceScreenState extends State<VehicleMaintenanceScreen> {
         'cost': item == null ? '' : formatDecimalInput(item.cost),
       },
       buildFields: (submit) => [
-        VehicleSearchField(
-          name: 'vehicleId',
-          provider: vehicleProvider,
-          initialLabel: item == null ? null : '${item.vehicleName} (${item.vehicleRegistrationNumber})',
-        ),
+        VehicleDropdownField(name: 'vehicleId', provider: vehicleProvider),
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

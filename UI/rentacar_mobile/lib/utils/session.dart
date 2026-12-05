@@ -19,11 +19,17 @@ Future<void> signIn(BuildContext context, String username, String password) asyn
   }
 }
 
-void openHome(BuildContext context) {
+void openHome(BuildContext context, {String? message}) {
+  final messenger = ScaffoldMessenger.of(context);
   Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
     PageRouteBuilder(pageBuilder: (_, _, _) => const MasterScreen(), transitionDuration: Duration.zero),
     (route) => false,
   );
+  if (message != null) {
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
+  }
 }
 
 void openLogin(NavigatorState navigator, {String? message}) {
