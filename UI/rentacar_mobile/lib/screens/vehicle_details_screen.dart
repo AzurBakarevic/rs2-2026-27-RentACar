@@ -2,7 +2,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../models/review.dart';
+import '../models/user.dart';
 import '../models/vehicle.dart';
+import '../providers/profile_provider.dart';
 import '../providers/review_provider.dart';
 import '../providers/vehicle_provider.dart';
 import '../utils/api_client_exception.dart';
@@ -13,6 +15,7 @@ import '../utils/utils_widgets.dart';
 import '../widgets/detail_row.dart';
 import '../widgets/form_page.dart';
 import '../widgets/vehicle_widgets.dart';
+import 'profile_edit_screen.dart';
 import 'reservation_create_screen.dart';
 
 class VehicleDetailsScreen extends StatefulWidget {
@@ -46,6 +49,8 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
   Widget build(BuildContext context) {
     final vehicle = _vehicle;
     final description = vehicle.description;
+    final profile = context.watch<ProfileProvider>().profile;
+    final blockedReason = _reservationBlockedReason(profile);
     return Scaffold(
       body: SafeArea(
         child: RefreshIndicator(
@@ -111,17 +116,57 @@ class _VehicleDetailsScreenState extends State<VehicleDetailsScreen> {
           decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.border))),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(24, 12, 24, 12),
-            child: FilledButton(onPressed: _openReservation, child: const Text('Rezerviši')),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                FilledButton(
+                  onPressed: blockedReason == null ? _openReservation : null,
+                  child: const Text('Rezerviši'),
+                ),
+                if (profile != null && blockedReason != null) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    blockedReason,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(fontSize: 14, color: AppColors.warning),
+                  ),
+                  TextButton.icon(
+                    onPressed: () => _openProfileEdit(profile),
+                    icon: const Icon(Icons.edit_outlined),
+                    label: const Text('Uredi profil'),
+                  ),
+                ],
+              ],
+            ),
           ),
         ),
       ),
     );
   }
 
+  String? _reservationBlockedReason(User? profile) {
+    if (profile == null) {
+      return null;
+    }
+    final validUntil = profile.driverLicenseValidUntil;
+    if (!profile.hasDriverLicense || validUntil == null) {
+      return 'Za rezervaciju u profilu unesite broj vozačke dozvole i datum do kojeg važi.';
+    }
+    if (validUntil.isBefore(DateUtils.dateOnly(DateTime.now()))) {
+      return 'Vozačka dozvola je istekla. Za rezervaciju u profilu unesite nove podatke.';
+    }
+    return null;
+  }
+
   void _openReservation() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => ReservationCreateScreen(vehicle: _vehicle, period: widget.period)),
     );
+  }
+
+  void _openProfileEdit(User profile) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProfileEditScreen(profile: profile)));
   }
 
   List<Widget> _buildReviews() {
