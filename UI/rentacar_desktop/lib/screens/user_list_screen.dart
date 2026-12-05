@@ -24,7 +24,7 @@ class UserListScreen extends StatelessWidget {
         idOf: (item) => item.id,
         searchKey: 'text',
         labels: CrudListLabels(
-          searchHint: 'po imenu ili e-mailu',
+          searchHint: 'po imenu, prezimenu ili e-mailu',
           newItem: 'Novi korisnik',
           deleteQuestion: (item) => 'Da li želite obrisati korisnika „${item.fullName}”?',
           saved: 'Korisnik je sačuvan.',
