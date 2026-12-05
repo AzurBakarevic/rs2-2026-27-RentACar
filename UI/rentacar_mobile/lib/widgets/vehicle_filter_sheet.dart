@@ -61,8 +61,22 @@ class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Text('Filteri', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textDark)),
-          const SizedBox(height: 20),
+          Row(
+            children: [
+              const Expanded(
+                child: Text(
+                  'Filteri',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.textDark),
+                ),
+              ),
+              IconButton(
+                tooltip: 'Zatvori',
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close, color: AppColors.textDark),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
           const _Label('Vrsta goriva'),
           _buildChoices(widget.fuelTypes, _fuelTypeId, (id) => setState(() => _fuelTypeId = id)),
           const SizedBox(height: 20),
@@ -151,8 +165,8 @@ class _VehicleFilterSheetState extends State<VehicleFilterSheet> {
     final max = parseDecimal(maxText);
 
     String? error;
-    if ((minText.isNotEmpty && (min == null || min < 0)) || (maxText.isNotEmpty && (max == null || max < 0))) {
-      error = 'Unesite ispravnu cijenu.';
+    if ((minText.isNotEmpty && (min == null || min <= 0)) || (maxText.isNotEmpty && (max == null || max <= 0))) {
+      error = 'Unesite cijenu veću od 0, npr. 50 ili 49,90.';
     } else if (min != null && max != null && min > max) {
       error = 'Najniža cijena ne može biti veća od najviše.';
     }
