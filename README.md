@@ -26,6 +26,14 @@ E-mail (potvrda i otkazivanje rezervacije, kod za reset lozinke) Worker šalje p
 Početni korisnici imaju izmišljene e-mail adrese, pa se reset lozinke provjerava s korisnikom registrovanim
 sa stvarnom adresom.
 
+### Desktop i mobilna aplikacija iz Release-a
+
+Uz pokrenut API, iz GitHub Release-a preuzeti arhivu `fit-build-….zip` i raspakovati je.
+
+- Desktop aplikacija: pokrenuti `rentacar_desktop.exe` iz foldera `Release` (fajlovi iz foldera moraju ostati zajedno).
+- Mobilna aplikacija: pokrenuti Android emulator, obrisati stariju verziju aplikacije RentACar (ako postoji),
+  prevući `app-release.apk` u emulator i pokrenuti aplikaciju nakon instalacije.
+
 ### Pokretanje API-ja i Worker-a bez Dockera (razvoj)
 
 Potreban je i .NET 10 SDK. U Dockeru se pokreću samo baza i RabbitMQ, a API i Worker iz foldera `RentACar`:

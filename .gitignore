@@ -488,5 +488,4 @@ $RECYCLE.BIN/
 
 # --- RS2: tajne i build arhive ---
 .env
-.env-tajne.zip
 fit-build-*.zip
